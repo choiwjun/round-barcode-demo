@@ -161,7 +161,7 @@ function renderHabits() {
         <span>${h.count} of ${h.n} rounds · ${h.matches} matches</span>
         <span>spot (${h.x}, ${h.y})</span>
         <span>those rounds won ${Math.round(h.winRate * 100)}%</span>
-        <span class="badge ${evidenceStrength(h.n)}">${evidenceStrength(h.n)}</span>
+        <span class="badge ${evidenceStrength(h.count)}">${evidenceStrength(h.count)}</span>
       </div>
     </div>`).join("");
   for (const el of $("habits").children) {
@@ -185,7 +185,8 @@ function renderEvidence() {
   const t = state.team;
   $("evidence").innerHTML = `<table><tr><th>Date</th><th>Opponent</th><th>Map</th><th class="num">Round</th><th>Result</th></tr>` +
     h.ev.map((i) => { const [date, opp, map, n, won] = t.labels[i]; return `<tr><td>${date}</td><td>${esc(t.opps[opp])}</td>
-      <td>${titleCase(map)}</td><td class="num">${n}</td><td class="res ${won ? "w" : "l"}">${won ? "WIN" : "LOSS"}</td></tr>`; }).join("") + `</table>`;
+      <td>${titleCase(map)}</td><td class="num">${n}</td><td class="res ${won ? "w" : "l"}">${won ? "WIN" : "LOSS"}</td></tr>`; }).join("") + `</table>` +
+    (h.count > h.ev.length ? `<p class="muted">The ${h.ev.length} most recent of ${h.count} rounds. The full app lists all of them.</p>` : "");
 }
 
 // ---------- map ----------
