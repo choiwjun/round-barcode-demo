@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Round Barcode · public demo</title>
+<link rel="stylesheet" href="style.css">
+<style>
+  .notice { margin: 12px 22px 0; padding: 9px 13px; border: 1px solid #854d0e; background: #1f1a0e; border-radius: 8px; color: #fde68a; font-size: 12.5px; }
+  .notice a { color: #fde68a; }
+  .prof { display: grid; grid-template-columns: 170px 1fr 74px; gap: 8px; align-items: center; height: 40px; font-size: 12px; border-radius: 4px; cursor: pointer; }
+  .prof:hover { background: #1d242d; }
+  .prof.on { background: #13263a; }
+  .prof .lbl { color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .prof .lbl b { color: var(--text); font-weight: 500; }
+  .prof canvas { width: 100%; height: 36px; display: block; }
+  .prof .n { color: var(--muted); text-align: right; font-variant-numeric: tabular-nums; }
+  .axis2 { display: grid; grid-template-columns: 170px 1fr 74px; gap: 8px; color: var(--muted); font-size: 11px; height: 16px; }
+  .axis2 .ticks { position: relative; }
+  .axis2 .ticks span { position: absolute; transform: translateX(-50%); }
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <svg viewBox="0 0 40 24" class="logo" aria-hidden="true">
+      <rect x="0" y="2" width="3" height="20"/><rect x="6" y="2" width="1.5" height="20"/>
+      <rect x="10" y="2" width="5" height="20"/><rect x="18" y="2" width="1.5" height="20"/>
+      <rect x="22" y="2" width="3" height="20"/><rect x="28" y="2" width="6" height="20"/>
+      <rect x="37" y="2" width="1.5" height="20"/>
+    </svg>
+    <div>
+      <h1>Round Barcode</h1>
+      <p class="tag">How fast an opponent hits, and what they throw first</p>
+    </div>
+  </div>
+  <div class="filters">
+    <label>Team <select id="f-team"></select></label>
+    <div class="seg" id="f-side" role="radiogroup" aria-label="Side">
+      <button data-v="atk" class="on">Attack</button><button data-v="def">Defense</button>
+    </div>
+    <label>Map <select id="f-map"></select></label>
+  </div>
+</header>
+
+<p class="notice">Public demo: aggregates only. The GRID match data is licensed for the hackathon, so this page shows counts per group,
+  binned utility maps and habit cards, not the round events. The full app (one barcode per round, opponent, event, patch and agent filters)
+  runs locally from the <a href="https://github.com/choiwjun/round-barcode">repository</a>.</p>
+
+<main>
+  <section class="col-left">
+    <div class="panel">
+      <div class="panel-head">
+        <h2 id="groups-title">Tempo groups</h2>
+        <span class="muted" id="groups-sub"></span>
+      </div>
+      <div id="groups" class="groups"></div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-head">
+        <h2>Round rhythm by group</h2>
+        <div class="legend">
+          <span><i class="sw controller"></i>Controller</span>
+          <span><i class="sw initiator"></i>Initiator</span>
+          <span><i class="sw duelist"></i>Duelist</span>
+          <span><i class="sw sentinel"></i>Sentinel</span>
+          <span><i class="sw kill"></i>Kill</span>
+          <span><i class="sw death"></i>Death</span>
+          <span><i class="sw plant"></i>Plant</span>
+        </div>
+      </div>
+      <p class="muted" style="margin:0 0 8px">Utility casts per round in each 4-second slice, stacked by role. Kills above, deaths below, plants as the yellow line. The grey band is the buy phase.</p>
+      <div class="axis2" id="axis"></div>
+      <div id="profiles"></div>
+    </div>
+  </section>
+
+  <section class="col-right">
+    <div class="panel">
+      <div class="panel-head">
+        <h2>Utility map</h2>
+        <span class="muted" id="map-sub"></span>
+      </div>
+      <div class="map-wrap"><canvas id="map" width="640" height="640"></canvas></div>
+      <div class="window">
+        <label>Window
+          <select id="f-window">
+            <option value="0,20">0:00–0:20 (opening)</option>
+            <option value="-40,0">Buy phase (setups)</option>
+            <option value="20,45">0:20–0:45 (mid-round)</option>
+          </select>
+        </label>
+        <label class="check"><input type="checkbox" id="f-op"> Operator kills</label>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-head"><h2>Habits</h2><span class="muted">same spot, same timing, most rounds</span></div>
+      <div id="habits" class="habits"></div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-head"><h2>Operator profile</h2><span class="muted" id="op-sub"></span></div>
+      <div id="ops"></div>
+    </div>
+
+    <div class="panel" id="evidence-panel" hidden>
+      <div class="panel-head"><h2>Evidence rounds</h2><span class="muted">find these in the VOD</span></div>
+      <div id="evidence"></div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  Data: GRID official match data, provided for the Sky's The Limit 2026 hackathon. Map shapes are drawn from player positions, not game art.
+  Round Barcode is not endorsed by Riot Games.
+</footer>
+<div id="tip" class="tip" hidden></div>
+<script type="module" src="demo.js"></script>
+</body>
+</html>
